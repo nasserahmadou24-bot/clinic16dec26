@@ -1,0 +1,155 @@
+<%- include('partials/header') %>
+
+<main class="booking-page">
+  <div class="container booking-container">
+    <div class="booking-heading">
+      <span class="eyebrow">APPOINTMENT REQUEST</span>
+      <h1><%= step === 5 ? 'Booking confirmed' : 'Book an appointment' %></h1>
+      <p><%= step === 5 ? 'Your appointment details are ready.' : 'Choose your care, time and contact details.' %></p>
+    </div>
+
+    <% if (step !== 5) { %>
+      <ol class="booking-progress" aria-label="Booking progress">
+        <% ['Specialty', 'Doctor', 'Date & time', 'Details'].forEach((label, index) => { %>
+          <li class="<%= index + 1 === step ? 'active' : '' %> <%= index + 1 < step ? 'complete' : '' %>">
+            <span><%= index + 1 %></span><b><%= label %></b>
+          </li>
+        <% }) %>
+      </ol>
+    <% } %>
+
+    <% if (errors && errors.length) { %>
+      <div class="booking-errors" role="alert">
+        <% errors.forEach(error => { %><div><i class="bi bi-exclamation-circle me-2"></i><%= error %></div><% }) %>
+      </div>
+    <% } %>
+
+    <% if (step === 5) { %>
+      <section class="booking-card confirmation-card">
+        <div class="confirmation-icon"><i class="bi bi-check-lg"></i></div>
+        <h2>Thank you, <%= booking.patientName %></h2>
+        <p class="confirmation-copy">Your booking request has been submitted for confirmation.</p>
+        <div class="booking-summary">
+          <div><span>Specialty</span><strong><%= booking.specialty %></strong></div>
+          <div><span>Doctor</span><strong><%= booking.doctor %></strong></div>
+          <div><span>Date</span><strong><%= booking.date %></strong></div>
+          <div><span>Time</span><strong><%= booking.time %></strong></div>
+          <div><span>Patient</span><strong><%= booking.patientName %></strong></div>
+          <div><span>Phone</span><strong><%= booking.phone %></strong></div>
+          <div><span>Email</span><strong><%= booking.email %></strong></div>
+        </div>
+        <a class="btn btn-primary" href="/">Return to home</a>
+      </section>
+    <% } else { %>
+      <form class="booking-card" method="post" action="/booking">
+        <input type="hidden" name="step" value="<%= step %>">
+        <% if (step >= 2) { %><input type="hidden" name="specialty" value="<%= booking.specialty %>"><% } %>
+        <% if (step >= 3) { %><input type="hidden" name="doctor" value="<%= booking.doctor %>"><% } %>
+        <% if (step >= 4) { %>
+          <input type="hidden" name="date" value="<%= booking.date %>">
+          <input type="hidden" name="time" value="<%= booking.time %>">
+        <% } %>
+
+        <% if (step === 1) { %>
+          <h2>1. Choose a specialty</h2>
+          <div class="specialty-options">
+            <% specialties.forEach(specialty => { %>
+              <label class="choice-card">
+                <input type="radio" name="specialty" value="<%= specialty %>" <%= booking.specialty === specialty ? 'checked' : '' %> required>
+                <span><%= specialty %></span>
+                <i class="bi bi-chevron-right"></i>
+              </label>
+            <% }) %>
+          </div>
+        <% } %>
+
+        <% if (step === 2) { %>
+          <h2>2. Choose a doctor</h2>
+          <p class="booking-intro"><%= booking.specialty %></p>
+          <div class="specialty-options">
+            <% (doctorsBySpecialty[booking.specialty] || []).forEach(doctor => { %>
+              <label class="choice-card">
+                <input type="radio" name="doctor" value="<%= doctor %>" <%= booking.doctor === doctor ? 'checked' : '' %> required>
+                <span><%= doctor %></span>
+                <i class="bi bi-chevron-right"></i>
+              </label>
+            <% }) %>
+          </div>
+        <% } %>
+
+        <% if (step === 3) { %>
+          <h2>3. Choose date and time</h2>
+          <div class="row g-4">
+            <div class="col-md-5">
+              <label class="form-label" for="booking-date">Date</label>
+              <input class="form-control" id="booking-date" type="date" name="date" min="<%= today %>" value="<%= booking.date %>" required>
+              <small class="text-muted">Closed on Sundays.</small>
+            </div>
+            <div class="col-md-7">
+              <span class="form-label">Time slot</span>
+              <div class="time-slots">
+                <% timeSlots.forEach(slot => { %>
+                  <% const [hour, minute] = slot.split(':'); const displayHour = Number(hour) % 12 || 12; const period = Number(hour) >= 12 ? 'pm' : 'am'; %>
+                  <label>
+                    <input type="radio" name="time" value="<%= slot %>" <%= booking.time === slot ? 'checked' : '' %> required>
+                    <span><%= displayHour %>:<%= minute %><%= period %></span>
+                  </label>
+                <% }) %>
+              </div>
+            </div>
+          </div>
+        <% } %>
+
+        <% if (step === 4) { %>
+          <h2>4. Patient details</h2>
+          <div class="row g-3">
+            <div class="col-12">
+              <label class="form-label" for="patient-name">Patient name</label>
+              <input class="form-control" id="patient-name" name="patientName" value="<%= booking.patientName %>" minlength="2" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="patient-phone">Phone</label>
+              <input class="form-control" id="patient-phone" name="phone" value="<%= booking.phone %>" type="tel" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="patient-email">Email</label>
+              <input class="form-control" id="patient-email" name="email" value="<%= booking.email %>" type="email" required>
+            </div>
+          </div>
+          <div class="booking-summary">
+            <div><span>Specialty</span><strong><%= booking.specialty %></strong></div>
+            <div><span>Doctor</span><strong><%= booking.doctor %></strong></div>
+            <div><span>Date</span><strong><%= booking.date %></strong></div>
+            <div><span>Time</span><strong><%= booking.time %></strong></div>
+          </div>
+        <% } %>
+
+        <div class="booking-actions">
+          <% if (step > 1) { %>
+            <button class="btn btn-outline-secondary" type="submit" name="action" value="back" formnovalidate>Back</button>
+          <% } %>
+          <button class="btn btn-primary ms-auto" type="submit" name="action" value="continue">
+            <%= step === 4 ? 'Confirm booking' : 'Continue' %>
+          </button>
+        </div>
+      </form>
+    <% } %>
+  </div>
+</main>
+
+<script>
+  const dateInput = document.getElementById('booking-date');
+  if (dateInput) {
+    dateInput.addEventListener('input', () => {
+      if (!dateInput.value) return;
+      const date = new Date(dateInput.value + 'T00:00:00');
+      if (date.getDay() === 0) {
+        dateInput.setCustomValidity('The clinic is closed on Sundays.');
+      } else {
+        dateInput.setCustomValidity('');
+      }
+    });
+  }
+</script>
+
+<%- include('partials/footer') %>

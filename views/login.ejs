@@ -1,0 +1,23 @@
+<%- include('partials/header') %>
+<main class="auth-page">
+  <div class="container auth-container">
+    <section class="auth-card">
+      <span class="eyebrow">PATIENT ACCOUNT</span>
+      <h1>Login</h1>
+      <% if (errors && errors.length) { %>
+        <div class="booking-errors" role="alert">
+          <% errors.forEach(error => { %><div><i class="bi bi-exclamation-circle me-2"></i><%= error %></div><% }) %>
+        </div>
+      <% } %>
+      <form method="post" action="/login">
+        <label class="form-label" for="login-email">Email</label>
+        <input class="form-control mb-3" id="login-email" name="email" value="<%= values.email || '' %>" type="email" required>
+        <label class="form-label" for="login-password">Password</label>
+        <input class="form-control mb-3" id="login-password" name="password" type="password" required>
+        <button class="btn btn-primary w-100" type="submit">Login</button>
+      </form>
+      <p class="auth-link">New patient? <a href="/register">Create an account</a></p>
+    </section>
+  </div>
+</main>
+<%- include('partials/footer') %>
