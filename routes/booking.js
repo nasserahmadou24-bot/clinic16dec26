@@ -1,5 +1,6 @@
 const express = require('express');
 const appointmentService = require('../services/appointmentService');
+const stripeService = require('../services/stripeService');
 
 const router = express.Router();
 
@@ -68,7 +69,7 @@ router.get('/', (req, res) => {
   render(req, res, 1, booking);
 });
 
-router.post('/', (req, res) => {
+router.post('/', async (req, res) => {
   const booking = cleanBooking(req.body);
   if (req.session.user && !booking.email) {
     booking.email = req.session.user.email;
@@ -117,13 +118,18 @@ router.post('/', (req, res) => {
     }
 
     try {
+      // Check the configuration first so a bad key does not leave an unpayable appointment behind.
+      stripeService.assertConfigured();
       const savedBooking = appointmentService.createBooking(booking);
-      booking.id = savedBooking.id;
-      booking.status = savedBooking.status;
-      return render(req, res, 5, booking);
+      const checkoutSession = await stripeService.createDepositSession(savedBooking.id);
+      appointmentService.setStripeSessionId(savedBooking.id, checkoutSession.id);
+      return res.redirect(303, checkoutSession.url);
     } catch (error) {
-      console.error('Unable to save appointment:', error);
-      return render(req, res, 4, booking, ['We could not save the booking. Please try again.']);
+      console.error('Unable to start the booking payment:', error.message);
+      const message = error instanceof stripeService.PaymentConfigError
+        ? error.message
+        : 'We could not start the deposit payment, so your booking is not confirmed. You have not been charged. Please try again.';
+      return render(req, res, 4, booking, [message]);
     }
   }
 

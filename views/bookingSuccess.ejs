@@ -1,0 +1,58 @@
+<%- include('partials/header') %>
+<%
+  const messages = {
+    paid: {
+      title: 'Booking confirmed',
+      copy: 'We received your AED 100 refundable deposit and your appointment is booked.'
+    },
+    unpaid: {
+      title: 'Payment not completed',
+      copy: 'Your deposit has not been paid, so your appointment is still pending and is not confirmed.'
+    },
+    unverified: {
+      title: 'Payment not verified yet',
+      copy: 'We could not check your payment with Stripe, so your appointment is not confirmed yet. Please refresh this page in a moment. Do not pay again.'
+    },
+    paidNotBooked: {
+      title: 'Appointment not active',
+      copy: 'Your deposit was paid, but this appointment has been cancelled. Please call us on +971 4 555 0100 about your refund.'
+    },
+    notFound: {
+      title: 'Booking not found',
+      copy: 'We could not find a booking for this payment link. If you have paid, please call us on +971 4 555 0100.'
+    }
+  };
+  const message = messages[result];
+%>
+<main class="booking-page">
+  <div class="container booking-container">
+    <div class="booking-heading">
+      <span class="eyebrow">APPOINTMENT REQUEST</span>
+      <h1><%= message.title %></h1>
+    </div>
+    <section class="booking-card confirmation-card">
+      <div class="confirmation-icon <%= result === 'paid' ? '' : 'confirmation-icon-warning' %>">
+        <i class="bi <%= result === 'paid' ? 'bi-check-lg' : 'bi-exclamation-lg' %>" aria-hidden="true"></i>
+      </div>
+      <% if (result === 'paid') { %><h2>Thank you, <%= appointment.patientName %></h2><% } %>
+      <p class="confirmation-copy"><%= message.copy %></p>
+      <% if (appointment) { %>
+        <% const [date, time] = appointment.appointmentDateTime.split('T'); %>
+        <div class="booking-summary">
+          <div><span>Specialty</span><strong><%= appointment.specialty %></strong></div>
+          <div><span>Doctor</span><strong><%= appointment.doctor %></strong></div>
+          <div><span>Date</span><strong><%= date %></strong></div>
+          <div><span>Time</span><strong><%= time.slice(0, 5) %></strong></div>
+          <div><span>Patient</span><strong><%= appointment.patientName %></strong></div>
+          <div><span>Status</span><strong><%= appointment.status %></strong></div>
+        </div>
+      <% } %>
+      <% if (result === 'unpaid') { %>
+        <a class="btn btn-primary" href="/booking">Book again</a>
+      <% } else { %>
+        <a class="btn btn-primary" href="/">Return to home</a>
+      <% } %>
+    </section>
+  </div>
+</main>
+<%- include('partials/footer') %>

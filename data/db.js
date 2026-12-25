@@ -29,4 +29,10 @@ db.exec(`
   );
 `);
 
+// Databases created before Stripe deposits lack this column; add it without touching existing rows.
+const appointmentColumns = db.prepare('PRAGMA table_info(appointments)').all();
+if (!appointmentColumns.some(column => column.name === 'stripeSessionId')) {
+  db.exec('ALTER TABLE appointments ADD COLUMN stripeSessionId TEXT');
+}
+
 module.exports = db;

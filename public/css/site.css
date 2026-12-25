@@ -849,6 +849,16 @@ a {
   font-size: 2rem;
 }
 
+.confirmation-icon-warning {
+  background: #c9772f;
+}
+
+.deposit-note {
+  margin: 1.1rem 0 0;
+  color: var(--muted);
+  font-size: .92rem;
+}
+
 .confirmation-copy {
   color: var(--muted);
 }

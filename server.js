@@ -30,6 +30,7 @@ app.use((req, res, next) => {
   next();
 });
 app.use('/booking', require('./routes/booking'));
+app.use('/booking-success', require('./routes/bookingSuccess'));
 app.use('/', require('./routes/auth'));
 app.use('/my-appointments', require('./routes/myAppointments'));
 

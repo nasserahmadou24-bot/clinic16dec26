@@ -10,7 +10,7 @@ const createBookingStatement = db.prepare(`
     patientEmail,
     status,
     createdAt
-  ) VALUES (?, ?, ?, ?, ?, ?, 'Booked', ?)
+  ) VALUES (?, ?, ?, ?, ?, ?, 'Pending', ?)
 `);
 
 const getBookingsByEmailStatement = db.prepare(
@@ -27,6 +27,18 @@ const updateStatusStatement = db.prepare(
 
 const cancelOwnedBookingStatement = db.prepare(
   "UPDATE appointments SET status = 'Cancelled' WHERE id = ? AND patientEmail = ?"
+);
+
+const setStripeSessionIdStatement = db.prepare(
+  'UPDATE appointments SET stripeSessionId = ? WHERE id = ?'
+);
+
+const getBookingByStripeSessionIdStatement = db.prepare(
+  'SELECT * FROM appointments WHERE stripeSessionId = ?'
+);
+
+const confirmPaidBookingStatement = db.prepare(
+  "UPDATE appointments SET status = 'Booked' WHERE id = ? AND status = 'Pending'"
 );
 
 function createBooking(booking) {
@@ -50,7 +62,7 @@ function createBooking(booking) {
     patientName: booking.patientName,
     patientPhone: booking.phone,
     patientEmail: booking.email,
-    status: 'Booked',
+    status: 'Pending',
     createdAt
   };
 }
@@ -73,8 +85,25 @@ function cancelOwnedBooking(id, email) {
   return result.changes > 0;
 }
 
+function setStripeSessionId(id, stripeSessionId) {
+  const result = setStripeSessionIdStatement.run(stripeSessionId, id);
+  return result.changes > 0;
+}
+
+function getBookingByStripeSessionId(stripeSessionId) {
+  return getBookingByStripeSessionIdStatement.get(stripeSessionId);
+}
+
+function confirmPaidBooking(id) {
+  const result = confirmPaidBookingStatement.run(id);
+  return result.changes > 0;
+}
+
 module.exports = {
   createBooking,
+  setStripeSessionId,
+  getBookingByStripeSessionId,
+  confirmPaidBooking,
   getBookingsByEmail,
   getBookingsByDate,
   updateStatus,
