@@ -21,7 +21,7 @@
               <h2><%= appointment.specialty %></h2>
               <p><strong><%= appointment.doctor %></strong><br><%= appointment.appointmentDateTime.replace('T', ' · ') %></p>
             </div>
-            <% if (appointment.status !== 'Cancelled') { %>
+            <% if (['Pending', 'Booked'].includes(appointment.status)) { %>
               <form method="post" action="/my-appointments/<%= appointment.id %>/cancel">
                 <button class="btn btn-outline-danger" type="submit">Cancel</button>
               </form>

@@ -1,6 +1,7 @@
 const express = require('express');
 const appointmentService = require('../services/appointmentService');
 const stripeService = require('../services/stripeService');
+const { dubaiToday } = require('../services/clinicDate');
 
 const router = express.Router();
 
@@ -17,17 +18,6 @@ for (let minutes = 9 * 60; minutes < 21 * 60; minutes += 30) {
   const hour = Math.floor(minutes / 60);
   const minute = minutes % 60;
   timeSlots.push(`${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}`);
-}
-
-function dubaiToday() {
-  const parts = new Intl.DateTimeFormat('en-CA', {
-    timeZone: 'Asia/Dubai',
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit'
-  }).formatToParts(new Date());
-  const values = Object.fromEntries(parts.filter(part => part.type !== 'literal').map(part => [part.type, part.value]));
-  return `${values.year}-${values.month}-${values.day}`;
 }
 
 function isValidDate(date) {
@@ -120,9 +110,9 @@ router.post('/', async (req, res) => {
     try {
       // Check the configuration first so a bad key does not leave an unpayable appointment behind.
       stripeService.assertConfigured();
-      const savedBooking = appointmentService.createBooking(booking);
+      const savedBooking = await appointmentService.createBooking(booking);
       const checkoutSession = await stripeService.createDepositSession(savedBooking.id);
-      appointmentService.setStripeSessionId(savedBooking.id, checkoutSession.id);
+      await appointmentService.setStripeSessionId(savedBooking.id, checkoutSession.id);
       return res.redirect(303, checkoutSession.url);
     } catch (error) {
       console.error('Unable to start the booking payment:', error.message);

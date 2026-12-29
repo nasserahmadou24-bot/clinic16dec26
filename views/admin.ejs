@@ -1,0 +1,100 @@
+<%- include('partials/header') %>
+<main class="admin-page">
+  <div class="container">
+    <div class="admin-heading">
+      <div>
+        <span class="admin-label">Lakeside Medical Admin — London International · lisrc.ae</span>
+        <h1>Admin dashboard</h1>
+      </div>
+      <span class="admin-author">by Nasser Ahmadou</span>
+    </div>
+
+    <section class="admin-card" id="today">
+      <div class="admin-today">
+        <strong class="admin-count"><%= todayCount %></strong>
+        <div>
+          <h2><%= todayCount === 1 ? 'appointment' : 'appointments' %> today</h2>
+          <p><%= today %>, Dubai time</p>
+        </div>
+      </div>
+      <% if (!todayCount) { %><p>No appointments today.</p><% } %>
+      <% todayByDoctor.forEach(([doctor, rows]) => { %>
+        <h3><%= doctor %> <small>(<%= rows.length %>)</small></h3>
+        <div class="table-responsive">
+          <table class="table admin-table">
+            <thead><tr><th>Patient</th><th>Phone</th><th>Time</th><th>Specialty</th><th>Status</th><th>Mark as</th></tr></thead>
+            <tbody>
+              <% rows.forEach(appointment => { %>
+                <tr>
+                  <td><%= appointment.patientName %></td>
+                  <td><%= appointment.patientPhone %></td>
+                  <td><%= appointment.appointmentDateTime.slice(11, 16) %></td>
+                  <td><%= appointment.specialty %></td>
+                  <td><span class="appointment-status status-<%= appointment.status.toLowerCase() %>"><%= appointment.status %></span></td>
+                  <td><%- include('partials/adminStatusButtons', { appointment, section: 'today' }) %></td>
+                </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
+      <% }) %>
+    </section>
+
+    <section class="admin-card" id="all">
+      <h2>All appointments</h2>
+      <form class="admin-filters" method="get" action="/admin#all">
+        <div>
+          <label class="form-label" for="filter-date">Date</label>
+          <input class="form-control" id="filter-date" type="date" name="date" value="<%= filters.date %>">
+        </div>
+        <div>
+          <label class="form-label" for="filter-doctor">Doctor</label>
+          <select class="form-select" id="filter-doctor" name="doctor">
+            <option value="">All doctors</option>
+            <% doctors.forEach(doctor => { %><option value="<%= doctor %>" <%= filters.doctor === doctor ? 'selected' : '' %>><%= doctor %></option><% }) %>
+          </select>
+        </div>
+        <div>
+          <label class="form-label" for="filter-status">Status</label>
+          <select class="form-select" id="filter-status" name="status">
+            <option value="">All statuses</option>
+            <% statuses.forEach(status => { %><option value="<%= status %>" <%= filters.status === status ? 'selected' : '' %>><%= status %></option><% }) %>
+          </select>
+        </div>
+        <div>
+          <label class="form-label" for="filter-search">Patient name or phone</label>
+          <input class="form-control" id="filter-search" type="search" name="search" maxlength="100" value="<%= filters.search %>">
+        </div>
+        <div class="admin-filter-buttons">
+          <button class="btn btn-primary" type="submit">Apply</button>
+          <a class="btn btn-outline-secondary" href="/admin#all">Clear</a>
+        </div>
+      </form>
+      <% if (!appointments.length) { %>
+        <p>No appointments match.</p>
+      <% } else { %>
+        <p><%= appointments.length %> found</p>
+        <div class="table-responsive">
+          <table class="table admin-table">
+            <thead><tr><th>Date</th><th>Time</th><th>Patient</th><th>Phone</th><th>Doctor</th><th>Specialty</th><th>Status</th><th>Mark as</th></tr></thead>
+            <tbody>
+              <% appointments.forEach(appointment => { %>
+                <tr>
+                  <td><%= appointment.appointmentDateTime.slice(0, 10) %></td>
+                  <td><%= appointment.appointmentDateTime.slice(11, 16) %></td>
+                  <td><%= appointment.patientName %></td>
+                  <td><%= appointment.patientPhone %></td>
+                  <td><%= appointment.doctor %></td>
+                  <td><%= appointment.specialty %></td>
+                  <td><span class="appointment-status status-<%= appointment.status.toLowerCase() %>"><%= appointment.status %></span></td>
+                  <td><%- include('partials/adminStatusButtons', { appointment, section: 'all' }) %></td>
+                </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
+      <% } %>
+    </section>
+  </div>
+</main>
+<%- include('partials/footer') %>

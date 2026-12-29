@@ -1,61 +1,33 @@
 const db = require('../data/db');
 
-const createBookingStatement = db.prepare(`
-  INSERT INTO appointments (
-    specialty,
-    doctor,
-    appointmentDateTime,
-    patientName,
-    patientPhone,
-    patientEmail,
-    status,
-    createdAt
-  ) VALUES (?, ?, ?, ?, ?, ?, 'Pending', ?)
-`);
+const ADMIN_STATUSES = ['Arrived', 'Done', 'No-show', 'Cancelled'];
+const ALL_STATUSES = ['Pending', 'Booked', ...ADMIN_STATUSES];
 
-const getBookingsByEmailStatement = db.prepare(
-  'SELECT * FROM appointments WHERE patientEmail = ? ORDER BY appointmentDateTime DESC'
-);
+// Postgres raises an error for an id that is not a valid INTEGER, so check ids from URLs first.
+function isValidId(id) {
+  return Number.isInteger(id) && id > 0 && id <= 2147483647;
+}
 
-const getBookingsByDateStatement = db.prepare(
-  "SELECT * FROM appointments WHERE substr(appointmentDateTime, 1, 10) = ? ORDER BY appointmentDateTime"
-);
-
-const updateStatusStatement = db.prepare(
-  'UPDATE appointments SET status = ? WHERE id = ?'
-);
-
-const cancelOwnedBookingStatement = db.prepare(
-  "UPDATE appointments SET status = 'Cancelled' WHERE id = ? AND patientEmail = ?"
-);
-
-const setStripeSessionIdStatement = db.prepare(
-  'UPDATE appointments SET stripeSessionId = ? WHERE id = ?'
-);
-
-const getBookingByStripeSessionIdStatement = db.prepare(
-  'SELECT * FROM appointments WHERE stripeSessionId = ?'
-);
-
-const confirmPaidBookingStatement = db.prepare(
-  "UPDATE appointments SET status = 'Booked' WHERE id = ? AND status = 'Pending'"
-);
-
-function createBooking(booking) {
+async function createBooking(booking) {
   const appointmentDateTime = `${booking.date}T${booking.time}:00`;
   const createdAt = new Date().toISOString();
-  const result = createBookingStatement.run(
-    booking.specialty,
-    booking.doctor,
-    appointmentDateTime,
-    booking.patientName,
-    booking.phone,
-    booking.email,
-    createdAt
+  const result = await db.query(
+    `INSERT INTO "appointments" (
+      "specialty", "doctor", "appointmentDateTime", "patientName", "patientPhone", "patientEmail", "status", "createdAt"
+    ) VALUES ($1, $2, $3, $4, $5, $6, 'Pending', $7) RETURNING "id"`,
+    [
+      booking.specialty,
+      booking.doctor,
+      appointmentDateTime,
+      booking.patientName,
+      booking.phone,
+      booking.email,
+      createdAt
+    ]
   );
 
   return {
-    id: Number(result.lastInsertRowid),
+    id: result.rows[0].id,
     specialty: booking.specialty,
     doctor: booking.doctor,
     appointmentDateTime,
@@ -67,45 +39,101 @@ function createBooking(booking) {
   };
 }
 
-function getBookingsByEmail(email) {
-  return getBookingsByEmailStatement.all(email);
+async function getBookingsByEmail(email) {
+  const result = await db.query(
+    'SELECT * FROM "appointments" WHERE "patientEmail" = $1 ORDER BY "appointmentDateTime" DESC',
+    [email]
+  );
+  return result.rows;
 }
 
-function getBookingsByDate(date) {
-  return getBookingsByDateStatement.all(date);
+async function getBookingsByDate(date) {
+  const result = await db.query(
+    'SELECT * FROM "appointments" WHERE substr("appointmentDateTime", 1, 10) = $1 ORDER BY "appointmentDateTime"',
+    [date]
+  );
+  return result.rows;
 }
 
-function updateStatus(id, status) {
-  const result = updateStatusStatement.run(status, id);
-  return result.changes > 0;
+async function getDoctors() {
+  const result = await db.query('SELECT DISTINCT "doctor" FROM "appointments" ORDER BY "doctor"');
+  return result.rows.map(row => row.doctor);
 }
 
-function cancelOwnedBooking(id, email) {
-  const result = cancelOwnedBookingStatement.run(id, email);
-  return result.changes > 0;
+// Every filter is optional. Latest appointment date first.
+async function searchBookings({ date, doctor, status, search } = {}) {
+  const conditions = [];
+  const values = [];
+  // Stores a value and returns its $1, $2... placeholder.
+  const param = value => `$${values.push(value)}`;
+
+  if (date) conditions.push(`substr("appointmentDateTime", 1, 10) = ${param(date)}`);
+  if (doctor) conditions.push(`"doctor" = ${param(doctor)}`);
+  if (status) conditions.push(`"status" = ${param(status)}`);
+  if (search) {
+    // Escape LIKE wildcards so they are matched as typed.
+    const matches = [`"patientName" ILIKE ${param(`%${search.replace(/[\\%_]/g, '\\$&')}%`)}`];
+    // Compare phone numbers without spaces and punctuation.
+    const digits = /^[\d\s+().-]+$/.test(search) ? search.replace(/\D/g, '') : '';
+    if (digits) matches.push(`regexp_replace("patientPhone", '[^0-9]', '', 'g') LIKE ${param(`%${digits}%`)}`);
+    conditions.push(`(${matches.join(' OR ')})`);
+  }
+
+  const where = conditions.length ? `WHERE ${conditions.join(' AND ')} ` : '';
+  const result = await db.query(
+    `SELECT * FROM "appointments" ${where}ORDER BY "appointmentDateTime" DESC, "id" DESC`,
+    values
+  );
+  return result.rows;
 }
 
-function setStripeSessionId(id, stripeSessionId) {
-  const result = setStripeSessionIdStatement.run(stripeSessionId, id);
-  return result.changes > 0;
+async function updateStatus(id, status) {
+  if (!isValidId(id) || !ADMIN_STATUSES.includes(status)) return false;
+  const result = await db.query('UPDATE "appointments" SET "status" = $1 WHERE "id" = $2', [status, id]);
+  return result.rowCount > 0;
 }
 
-function getBookingByStripeSessionId(stripeSessionId) {
-  return getBookingByStripeSessionIdStatement.get(stripeSessionId);
+async function cancelOwnedBooking(id, email) {
+  if (!isValidId(id)) return false;
+  const result = await db.query(
+    `UPDATE "appointments" SET "status" = 'Cancelled' WHERE "id" = $1 AND "patientEmail" = $2 AND "status" IN ('Pending', 'Booked')`,
+    [id, email]
+  );
+  return result.rowCount > 0;
 }
 
-function confirmPaidBooking(id) {
-  const result = confirmPaidBookingStatement.run(id);
-  return result.changes > 0;
+async function setStripeSessionId(id, stripeSessionId) {
+  const result = await db.query(
+    'UPDATE "appointments" SET "stripeSessionId" = $1 WHERE "id" = $2',
+    [stripeSessionId, id]
+  );
+  return result.rowCount > 0;
+}
+
+async function getBookingByStripeSessionId(stripeSessionId) {
+  const result = await db.query('SELECT * FROM "appointments" WHERE "stripeSessionId" = $1', [stripeSessionId]);
+  return result.rows[0];
+}
+
+async function confirmPaidBooking(id) {
+  const result = await db.query(
+    `UPDATE "appointments" SET "status" = 'Booked' WHERE "id" = $1 AND "status" = 'Pending'`,
+    [id]
+  );
+  return result.rowCount > 0;
 }
 
 module.exports = {
+  ADMIN_STATUSES,
+  ALL_STATUSES,
   createBooking,
   setStripeSessionId,
   getBookingByStripeSessionId,
   confirmPaidBooking,
   getBookingsByEmail,
   getBookingsByDate,
+  getDoctors,
+  searchBookings,
   updateStatus,
   cancelOwnedBooking
 };

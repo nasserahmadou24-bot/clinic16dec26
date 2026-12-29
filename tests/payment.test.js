@@ -1,15 +1,11 @@
 const { test, before, beforeEach, after, mock } = require('node:test');
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const os = require('node:os');
 const path = require('node:path');
 
-// Set DB_PATH before loading any app code, so data/lakeside.db is never opened.
-const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'clinic-payment-test-'));
-process.env.DB_PATH = path.join(tempDir, 'test.db');
+// Replace the database before loading any app code, so Neon is never contacted.
+const db = require('./fakeDb').installFakeDb();
 
 const express = require('express');
-const db = require('../data/db');
 const appointmentService = require('../services/appointmentService');
 const stripeService = require('../services/stripeService');
 
@@ -34,10 +30,10 @@ before(async () => {
   });
 });
 
-beforeEach(() => {
+beforeEach(async () => {
   retrieve.mock.resetCalls();
-  db.exec('DELETE FROM appointments');
-  appointmentId = appointmentService.createBooking({
+  db.tables.appointments.length = 0;
+  appointmentId = (await appointmentService.createBooking({
     specialty: 'ENT',
     doctor: 'Dr. Raj Khan',
     date: '2030-01-07',
@@ -45,8 +41,8 @@ beforeEach(() => {
     patientName: 'Test Patient',
     phone: '0501234567',
     email: 'patient@example.com'
-  }).id;
-  appointmentService.setStripeSessionId(appointmentId, SESSION_ID);
+  })).id;
+  await appointmentService.setStripeSessionId(appointmentId, SESSION_ID);
   assert.equal(allAppointments()[0].status, 'Pending');
 });
 
@@ -55,12 +51,10 @@ after(async () => {
     server.closeAllConnections();
     await new Promise(resolve => server.close(resolve));
   }
-  db.close();
-  fs.rmSync(tempDir, { recursive: true, force: true });
 });
 
 function allAppointments() {
-  return db.prepare('SELECT * FROM appointments').all();
+  return db.tables.appointments.map(row => ({ ...row }));
 }
 
 async function openSuccessPage(sessionId) {

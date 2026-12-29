@@ -1,0 +1,6 @@
+<form class="admin-actions" method="post" action="/admin/appointments/<%= appointment.id %>/status<%= filterQuery ? '?' + filterQuery : '' %>">
+  <input type="hidden" name="section" value="<%= section %>">
+  <% adminStatuses.forEach(status => { %>
+    <button class="btn btn-sm <%= status === 'Cancelled' ? 'btn-outline-danger' : 'btn-outline-primary' %>" type="submit" name="status" value="<%= status %>" aria-label="Mark <%= appointment.patientName %> as <%= status %>" <%= appointment.status === status ? 'disabled' : '' %>><%= status %></button>
+  <% }) %>
+</form>

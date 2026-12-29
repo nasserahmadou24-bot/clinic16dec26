@@ -945,9 +945,119 @@ a {
   font-weight: 800;
 }
 
+.status-no-show,
 .status-cancelled {
   color: #9e4436;
   background: #fff0ed;
+}
+
+.admin-page {
+  min-height: 70vh;
+  padding: 2.5rem 0 4rem;
+  background: #f7fbfd;
+}
+
+.admin-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.admin-heading h1 {
+  margin: .5rem 0 0;
+  font-size: 1.9rem;
+  font-weight: 800;
+}
+
+.admin-label {
+  display: inline-block;
+  padding: .2rem .7rem;
+  border-radius: 1rem;
+  color: var(--blue-dark);
+  background: var(--blue-pale);
+  font-size: .78rem;
+  font-weight: 700;
+}
+
+.admin-author {
+  flex-shrink: 0;
+  color: var(--muted);
+  font-size: .78rem;
+}
+
+.admin-card {
+  margin-bottom: 1.5rem;
+  padding: 1.5rem;
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  background: #fff;
+}
+
+.admin-card h2 {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 800;
+}
+
+.admin-card h3 {
+  margin: 1.5rem 0 .5rem;
+  font-size: 1rem;
+  font-weight: 800;
+}
+
+.admin-today {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.admin-today p {
+  margin: 0;
+  color: var(--muted);
+  font-size: .88rem;
+}
+
+.admin-count {
+  color: var(--blue);
+  font-size: 2.8rem;
+  line-height: 1;
+}
+
+.admin-table {
+  margin: 0;
+  font-size: .88rem;
+  vertical-align: middle;
+}
+
+.admin-table th,
+.admin-table .appointment-status {
+  white-space: nowrap;
+}
+
+.admin-actions {
+  display: flex;
+  gap: .35rem;
+}
+
+.admin-actions .btn {
+  padding: .2rem .5rem;
+  font-size: .76rem;
+  white-space: nowrap;
+}
+
+.admin-filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  align-items: end;
+  gap: .9rem;
+  margin: 1rem 0;
+}
+
+.admin-filter-buttons {
+  display: flex;
+  gap: .5rem;
 }
 
 @media (max-width: 991.98px) {

@@ -8,13 +8,13 @@ function requireLogin(req, res, next) {
   next();
 }
 
-router.get('/', requireLogin, (req, res) => {
-  const appointments = appointmentService.getBookingsByEmail(req.session.user.email);
+router.get('/', requireLogin, async (req, res) => {
+  const appointments = await appointmentService.getBookingsByEmail(req.session.user.email);
   res.render('myAppointments', { appointments });
 });
 
-router.post('/:id/cancel', requireLogin, (req, res) => {
-  appointmentService.cancelOwnedBooking(Number(req.params.id), req.session.user.email);
+router.post('/:id/cancel', requireLogin, async (req, res) => {
+  await appointmentService.cancelOwnedBooking(Number(req.params.id), req.session.user.email);
   res.redirect('/my-appointments');
 });
 
