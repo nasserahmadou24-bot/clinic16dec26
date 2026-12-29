@@ -14,8 +14,11 @@
         <strong class="admin-count"><%= todayCount %></strong>
         <div>
           <h2><%= todayCount === 1 ? 'appointment' : 'appointments' %> today</h2>
-          <p><%= today %>, Dubai time</p>
+          <p><%= formatDate(today) %>, Dubai time</p>
         </div>
+        <ul class="admin-tally">
+          <% todayStatuses.forEach(({ status, count }) => { %><li class="appointment-status status-<%= status.toLowerCase() %>"><%= count %> <%= status %></li><% }) %>
+        </ul>
       </div>
       <% if (!todayCount) { %><p>No appointments today.</p><% } %>
       <% todayByDoctor.forEach(([doctor, rows]) => { %>
@@ -28,7 +31,7 @@
                 <tr>
                   <td data-label="Patient"><%= appointment.patientName %></td>
                   <td data-label="Phone"><%= appointment.patientPhone %></td>
-                  <td data-label="Time"><%= appointment.appointmentDateTime.slice(11, 16) %></td>
+                  <td data-label="Time"><%= formatTime(appointment.appointmentDateTime.slice(11)) %></td>
                   <td data-label="Specialty"><%= appointment.specialty %></td>
                   <td data-label="Status"><span class="appointment-status status-<%= appointment.status.toLowerCase() %>"><%= appointment.status %></span></td>
                   <td class="admin-actions-cell"><%- include('partials/adminStatusButtons', { appointment, section: 'today' }) %></td>
@@ -80,8 +83,8 @@
             <tbody>
               <% appointments.forEach(appointment => { %>
                 <tr>
-                  <td data-label="Date"><%= appointment.appointmentDateTime.slice(0, 10) %></td>
-                  <td data-label="Time"><%= appointment.appointmentDateTime.slice(11, 16) %></td>
+                  <td data-label="Date"><%= formatDate(appointment.appointmentDateTime.slice(0, 10), 'short') %></td>
+                  <td data-label="Time"><%= formatTime(appointment.appointmentDateTime.slice(11)) %></td>
                   <td data-label="Patient"><%= appointment.patientName %></td>
                   <td data-label="Phone"><%= appointment.patientPhone %></td>
                   <td data-label="Doctor"><%= appointment.doctor %></td>

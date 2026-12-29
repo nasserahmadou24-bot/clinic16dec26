@@ -27,7 +27,6 @@
 <main class="booking-page">
   <div class="container booking-container">
     <div class="booking-heading">
-      <span class="eyebrow">APPOINTMENT REQUEST</span>
       <h1><%= message.title %></h1>
     </div>
     <section class="booking-card confirmation-card">
@@ -44,8 +43,8 @@
         <div class="booking-summary">
           <div><span>Specialty</span><strong><%= appointment.specialty %></strong></div>
           <div><span>Doctor</span><strong><%= appointment.doctor %></strong></div>
-          <div><span>Date</span><strong><%= date %></strong></div>
-          <div><span>Time</span><strong><%= time.slice(0, 5) %></strong></div>
+          <div><span>Date</span><strong><%= formatDate(date) %></strong></div>
+          <div><span>Time</span><strong><%= formatTime(time) %></strong></div>
           <div><span>Patient</span><strong><%= appointment.patientName %></strong></div>
           <div><span>Status</span><strong><%= appointment.status %></strong></div>
         </div>

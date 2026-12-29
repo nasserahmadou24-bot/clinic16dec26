@@ -1,9 +1,10 @@
 <%- include('partials/header') %>
 <main class="auth-page">
-  <div class="container auth-container">
+  <div class="container auth-container auth-split">
+    <img class="auth-photo" src="/images/consultation.jpg" width="960" height="640" alt="">
     <section class="auth-card">
-      <span class="eyebrow">PATIENT ACCOUNT</span>
-      <h1>Login</h1>
+      <h1>Welcome back</h1>
+      <p class="auth-intro">Log in to see and manage your appointments.</p>
       <% if (errors && errors.length) { %>
         <div class="booking-errors" role="alert">
           <% errors.forEach(error => { %><div><i class="bi bi-exclamation-circle me-2"></i><%= error %></div><% }) %>

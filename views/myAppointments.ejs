@@ -2,9 +2,8 @@
 <main class="booking-page">
   <div class="container booking-container">
     <div class="booking-heading">
-      <span class="eyebrow">PATIENT PORTAL</span>
       <h1>My Appointments</h1>
-      <p><%= currentUser.name %></p>
+      <p>Hello, <%= currentUser.name %>.</p>
     </div>
 
     <% if (!appointments.length) { %>
@@ -16,10 +15,12 @@
       <div class="appointments-list">
         <% appointments.forEach(appointment => { %>
           <article class="appointment-row">
-            <div>
+            <% const [date, time] = appointment.appointmentDateTime.split('T'); const [, day, month] = formatDate(date).split(' '); %>
+            <div class="date-block" aria-hidden="true"><strong><%= day %></strong><%= month.slice(0, 3) %></div>
+            <div class="appointment-info">
               <span class="appointment-status status-<%= appointment.status.toLowerCase() %>"><%= appointment.status %></span>
               <h2><%= appointment.specialty %></h2>
-              <p><strong><%= appointment.doctor %></strong><br><%= appointment.appointmentDateTime.replace('T', ' · ') %></p>
+              <p><strong><%= appointment.doctor %></strong><br><%= formatDate(date) %> at <span class="text-nowrap"><%= formatTime(time) %></span></p>
             </div>
             <% if (['Pending', 'Booked'].includes(appointment.status)) { %>
               <form method="post" action="/my-appointments/<%= appointment.id %>/cancel">

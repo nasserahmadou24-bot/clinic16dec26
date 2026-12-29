@@ -1,9 +1,10 @@
 <%- include('partials/header') %>
 <main class="auth-page">
-  <div class="container auth-container">
+  <div class="container auth-container auth-split">
+    <img class="auth-photo" src="/images/care-team.jpg" width="960" height="640" alt="">
     <section class="auth-card">
-      <span class="eyebrow">PATIENT ACCOUNT</span>
-      <h1>Create account</h1>
+      <h1>Create your account</h1>
+      <p class="auth-intro">Keep all your appointments in one place.</p>
       <% if (errors && errors.length) { %>
         <div class="booking-errors" role="alert">
           <% errors.forEach(error => { %><div><i class="bi bi-exclamation-circle me-2"></i><%= error %></div><% }) %>
@@ -15,7 +16,8 @@
         <label class="form-label" for="register-email">Email</label>
         <input class="form-control mb-3" id="register-email" name="email" value="<%= values.email || '' %>" type="email" required>
         <label class="form-label" for="register-password">Password</label>
-        <input class="form-control mb-3" id="register-password" name="password" type="password" minlength="8" required>
+        <input class="form-control" id="register-password" name="password" type="password" minlength="8" aria-describedby="password-help" required>
+        <small class="form-help" id="password-help">At least 8 characters.</small>
         <button class="btn btn-primary w-100" type="submit">Create account</button>
       </form>
       <p class="auth-link">Already registered? <a href="/login">Login</a></p>

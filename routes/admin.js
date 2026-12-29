@@ -1,7 +1,7 @@
 const express = require('express');
 const appointmentService = require('../services/appointmentService');
 const requireAdmin = require('../middleware/requireAdmin');
-const { dubaiToday } = require('../services/clinicDate');
+const { dubaiToday, formatDate, formatTime } = require('../services/clinicDate');
 
 const router = express.Router();
 router.use(requireAdmin);
@@ -37,6 +37,11 @@ router.get('/', async (req, res) => {
 
   res.render('admin', {
     today,
+    formatDate,
+    formatTime,
+    todayStatuses: appointmentService.ALL_STATUSES
+      .map(status => ({ status, count: todayAppointments.filter(row => row.status === status).length }))
+      .filter(({ count }) => count),
     todayCount: todayAppointments.length,
     todayByDoctor: [...todayByDoctor].sort(([a], [b]) => a.localeCompare(b)),
     appointments,

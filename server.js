@@ -10,6 +10,7 @@ const session = require('express-session');
 const PgSession = require('connect-pg-simple')(session);
 const db = require('./data/db');
 const userService = require('./services/userService');
+const doctors = require('./services/doctors');
 
 let startup;
 
@@ -65,7 +66,7 @@ app.use('/my-appointments', require('./routes/myAppointments'));
 app.use('/admin', require('./routes/admin'));
 
 app.get('/', (req, res) => {
-  res.render('index');
+  res.render('index', doctors);
 });
 
 app.use((req, res) => {

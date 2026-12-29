@@ -1,16 +1,10 @@
 const express = require('express');
 const appointmentService = require('../services/appointmentService');
 const stripeService = require('../services/stripeService');
-const { dubaiToday } = require('../services/clinicDate');
+const { dubaiToday, formatDate, formatTime } = require('../services/clinicDate');
+const { doctorsBySpecialty, specialtyIcons, initials } = require('../services/doctors');
 
 const router = express.Router();
-
-const doctorsBySpecialty = {
-  'General Physician': ['Dr. Sara Ahmed'],
-  ENT: ['Dr. Raj Khan'],
-  Dentist: ['Dr. Lina Haddad'],
-  Cardiologist: ['Dr. Omar Mehta']
-};
 
 const specialties = Object.keys(doctorsBySpecialty);
 const timeSlots = [];
@@ -45,6 +39,10 @@ function render(req, res, step, booking, errors = []) {
     booking,
     specialties,
     doctorsBySpecialty,
+    specialtyIcons,
+    initials,
+    formatDate,
+    formatTime,
     timeSlots,
     errors,
     today: dubaiToday()
@@ -55,6 +53,11 @@ router.get('/', (req, res) => {
   const booking = cleanBooking({});
   if (req.session.user) {
     booking.email = req.session.user.email;
+  }
+  // Links such as /booking?specialty=ENT start at the doctor step.
+  if (specialties.includes(req.query.specialty)) {
+    booking.specialty = req.query.specialty;
+    return render(req, res, 2, booking);
   }
   render(req, res, 1, booking);
 });
