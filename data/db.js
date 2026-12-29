@@ -1,8 +1,11 @@
 const fs = require('node:fs');
+const os = require('node:os');
 const path = require('node:path');
 const { DatabaseSync } = require('node:sqlite');
 
-const dbPath = process.env.DB_PATH || path.join(__dirname, 'lakeside.db');
+// Vercel only allows writes to its temp folder, and clears it often, so data stored there does not last.
+const defaultDir = process.env.VERCEL ? os.tmpdir() : __dirname;
+const dbPath = process.env.DB_PATH || path.join(defaultDir, 'lakeside.db');
 fs.mkdirSync(path.dirname(dbPath), { recursive: true });
 
 const db = new DatabaseSync(dbPath);
