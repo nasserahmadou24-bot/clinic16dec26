@@ -59,7 +59,7 @@ a {
   place-items: center;
   border-radius: .82rem;
   color: #fff;
-  background: var(--blue);
+  background: linear-gradient(135deg, var(--blue), #148a86);
   font-size: 1.65rem;
   line-height: 1;
   box-shadow: 0 7px 16px rgba(23, 105, 170, .2);
@@ -173,8 +173,8 @@ a {
   min-height: 570px;
   padding: 6rem 0 6.7rem;
   background:
-    radial-gradient(ellipse at 82% 36%, rgba(198, 230, 245, .67), transparent 34%),
-    linear-gradient(115deg, #f3f9fc 0%, #f8fbfd 58%, #eaf6fb 100%);
+    radial-gradient(ellipse at 12% 0%, rgba(47, 143, 201, .45), transparent 48%),
+    linear-gradient(115deg, #0a3354 0%, #0d527c 52%, #127a7c 100%);
 }
 
 .hero-content {
@@ -186,7 +186,7 @@ a {
   display: inline-flex;
   align-items: center;
   gap: .65rem;
-  color: var(--blue-dark);
+  color: #d5eef5;
   font-size: .95rem;
   font-weight: 650;
 }
@@ -204,7 +204,7 @@ a {
 
 .hero-section h1 {
   margin: 1rem 0 1.2rem;
-  color: var(--ink);
+  color: #fff;
   font-size: clamp(2.7rem, 5.4vw, 4.4rem);
   font-weight: 750;
   letter-spacing: -.03em;
@@ -213,31 +213,41 @@ a {
 }
 
 .hero-section h1 span {
-  color: var(--blue);
+  color: #86e3d0;
 }
 
 .hero-copy {
   max-width: 34rem;
   margin-bottom: 1.7rem;
-  color: var(--muted);
+  color: #dcebf2;
   font-size: 1.1rem;
 }
 
 .hero-button {
+  --bs-btn-color: var(--blue-dark);
+  --bs-btn-bg: #fff;
+  --bs-btn-border-color: #fff;
+  --bs-btn-hover-color: var(--blue-dark);
+  --bs-btn-hover-bg: #d9f5ee;
+  --bs-btn-hover-border-color: #d9f5ee;
+  --bs-btn-active-color: var(--blue-dark);
+  --bs-btn-active-bg: #c3ece2;
+  --bs-btn-active-border-color: #c3ece2;
+  --bs-btn-focus-shadow-rgb: 134, 227, 208;
   padding: .9rem 1.25rem;
   border-radius: .85rem;
   font-size: .98rem;
 }
 
 .hero-phone-link {
-  color: var(--ink);
+  color: #fff;
   font-size: .94rem;
   font-weight: 700;
   text-decoration: none;
 }
 
 .hero-phone-link:hover {
-  color: var(--blue);
+  color: #86e3d0;
 }
 
 .hero-trust {
@@ -245,13 +255,13 @@ a {
   align-items: center;
   gap: .6rem;
   margin-top: 2.2rem;
-  color: #587285;
+  color: #dcebf2;
   font-size: .86rem;
   font-weight: 500;
 }
 
 .hero-trust i {
-  color: var(--teal);
+  color: #86e3d0;
   font-size: 1.05rem;
 }
 
@@ -262,7 +272,7 @@ a {
   aspect-ratio: 5 / 4;
   border-radius: 1.6rem;
   object-fit: cover;
-  box-shadow: 0 24px 60px rgba(15, 47, 69, .16);
+  box-shadow: 0 24px 60px rgba(4, 24, 40, .38);
 }
 
 .doctors-section {
