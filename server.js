@@ -28,20 +28,18 @@ start().catch(() => {}); // Already logged; each request tries again.
 
 const app = express();
 const port = process.env.PORT || 3000;
+const onVercel = Boolean(process.env.VERCEL);
+
+// Vercel handles HTTPS in front of the app; trusting it lets secure cookies work.
+if (onVercel) app.set('trust proxy', 1);
 
 app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, 'views'));
 app.use(express.static(path.join(__dirname, 'public')));
 app.use(express.urlencoded({ extended: false }));
 app.use(async (req, res, next) => {
-  try {
-    await start();
-  } catch (error) {
-    const message = error instanceof db.DatabaseConfigError
-      ? error.message
-      : 'We cannot reach the database right now. Please try again in a moment.';
-    return res.status(503).type('text').send(message);
-  }
+  res.locals.currentUser = null; // The error page needs this even when the session cannot be loaded.
+  await start();
   next();
 });
 app.use(session({
@@ -51,6 +49,7 @@ app.use(session({
   saveUninitialized: false,
   cookie: {
     httpOnly: true,
+    secure: onVercel,
     sameSite: 'lax',
     maxAge: 24 * 60 * 60 * 1000
   }
@@ -67,6 +66,24 @@ app.use('/admin', require('./routes/admin'));
 
 app.get('/', (req, res) => {
   res.render('index');
+});
+
+app.use((req, res) => {
+  res.status(404).render('error', {
+    title: 'Page not found',
+    message: 'We could not find that page. It may have moved, or the address may be mistyped.'
+  });
+});
+
+// Visitors see only a friendly message; the real error goes to the server log.
+app.use((error, req, res, next) => {
+  console.error(`${req.method} ${req.path} failed:`, error);
+  if (res.headersSent) return next(error);
+  const badRequest = error.status >= 400 && error.status < 500;
+  res.status(badRequest ? error.status : 500).render('error', {
+    title: 'Something went wrong',
+    message: 'Sorry, we could not complete that. Please try again in a moment.'
+  });
 });
 
 app.listen(port, () => {

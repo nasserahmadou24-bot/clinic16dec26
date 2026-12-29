@@ -51,10 +51,10 @@ router.get('/', async (req, res) => {
 router.post('/appointments/:id/status', async (req, res) => {
   const status = req.body.status;
   if (!appointmentService.ADMIN_STATUSES.includes(status)) {
-    return res.status(400).send('Unknown appointment status.');
+    return res.status(400).render('error', { title: 'Status not changed', message: 'That status is not recognised.' });
   }
   if (!await appointmentService.updateStatus(Number(req.params.id), status)) {
-    return res.status(404).send('Appointment not found.');
+    return res.status(404).render('error', { title: 'Appointment not found', message: 'That appointment does not exist.' });
   }
   const query = toQuery(readFilters(req.query));
   const section = req.body.section === 'all' ? 'all' : 'today';

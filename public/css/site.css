@@ -773,6 +773,7 @@ a {
 }
 
 .time-slots label {
+  position: relative;
   cursor: pointer;
 }
 
@@ -796,6 +797,10 @@ a {
   border-color: var(--blue);
   color: #fff;
   background: var(--blue);
+}
+
+.time-slots input:focus-visible + span {
+  outline: 3px solid #93bfd8;
 }
 
 .booking-summary {
@@ -822,6 +827,7 @@ a {
 }
 
 .booking-summary strong {
+  overflow-wrap: anywhere;
   font-size: .92rem;
 }
 
@@ -857,6 +863,15 @@ a {
   margin: 1.1rem 0 0;
   color: var(--muted);
   font-size: .92rem;
+}
+
+.booking-success {
+  padding: .85rem 1rem;
+  border: 1px solid #b5e0d8;
+  border-radius: .75rem;
+  color: #17695c;
+  background: #effaf7;
+  font-weight: 700;
 }
 
 .confirmation-copy {
@@ -1061,6 +1076,11 @@ a {
 }
 
 @media (max-width: 991.98px) {
+  .site-header .navbar {
+    padding-right: .75rem;
+    padding-left: .75rem;
+  }
+
   .navbar-collapse {
     padding-top: 1rem;
   }
@@ -1160,9 +1180,142 @@ a {
   .credit-line {
     text-align: left;
   }
+
+  .booking-page,
+  .auth-page {
+    min-height: 0;
+    padding: 2.5rem 0 3.5rem;
+  }
+
+  .booking-card,
+  .auth-card {
+    padding: 1.4rem 1.15rem;
+  }
+
+  .admin-card {
+    padding: 1.15rem;
+  }
+
+  /* Each table row becomes a card, so phones never need to scroll sideways. */
+  .admin-table thead {
+    display: none;
+  }
+
+  .admin-table,
+  .admin-table tbody,
+  .admin-table tr,
+  .admin-table td {
+    display: block;
+  }
+
+  .admin-table tr {
+    margin-bottom: .9rem;
+    padding: .75rem .9rem;
+    border: 1px solid var(--line);
+    border-radius: .85rem;
+  }
+
+  .admin-table td {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: .3rem 0;
+    border: 0;
+    text-align: right;
+    overflow-wrap: anywhere;
+  }
+
+  .admin-table td::before {
+    flex-shrink: 0;
+    color: var(--muted);
+    content: attr(data-label);
+    font-weight: 700;
+  }
+
+  .admin-table .admin-actions-cell {
+    display: block;
+    padding-top: .6rem;
+  }
+
+  .admin-table .admin-actions-cell::before {
+    content: none;
+  }
+
+  .admin-actions {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: .5rem;
+  }
+
+  .admin-actions .btn {
+    min-height: 44px;
+    font-size: .88rem;
+  }
 }
 
 @media (max-width: 575.98px) {
+  .booking-progress li {
+    flex-direction: column;
+    gap: .3rem;
+    font-size: .72rem;
+    text-align: center;
+  }
+
+  .specialty-options,
+  .booking-summary {
+    grid-template-columns: 1fr;
+  }
+
+  .choice-card {
+    min-height: 60px;
+  }
+
+  .time-slots {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .time-slots span {
+    min-height: 46px;
+    font-size: .88rem;
+  }
+
+  .booking-actions {
+    gap: .75rem;
+  }
+
+  .booking-actions .btn,
+  .confirmation-card .btn,
+  .admin-filter-buttons .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 46px;
+  }
+
+  .booking-actions .btn-primary {
+    flex: 1;
+  }
+
+  .appointment-row {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .appointment-row .btn {
+    width: 100%;
+    min-height: 46px;
+  }
+
+  .admin-heading {
+    flex-direction: column;
+    gap: .5rem;
+  }
+
+  .admin-filter-buttons .btn {
+    flex: 1;
+  }
+
   .hero-button {
     width: 100%;
   }

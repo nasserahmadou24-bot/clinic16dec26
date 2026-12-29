@@ -1,7 +1,5 @@
 const { Pool } = require('pg');
 
-class DatabaseConfigError extends Error {}
-
 const pool = new Pool({
   connectionString: process.env.DATABASE_URL,
   connectionTimeoutMillis: 10000
@@ -51,7 +49,7 @@ let tablesReady;
 // Creates missing tables once. A failure is forgotten, so the next call tries again.
 function ready() {
   if (!process.env.DATABASE_URL) {
-    return Promise.reject(new DatabaseConfigError(
+    return Promise.reject(new Error(
       'DATABASE_URL is not set. Add your Neon connection string to .env, or to the environment variables on Vercel.'
     ));
   }
@@ -69,4 +67,4 @@ async function query(text, params) {
   return pool.query(text, params);
 }
 
-module.exports = { pool, ready, query, DatabaseConfigError };
+module.exports = { pool, ready, query };

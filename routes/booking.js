@@ -117,7 +117,7 @@ router.post('/', async (req, res) => {
     } catch (error) {
       console.error('Unable to start the booking payment:', error.message);
       const message = error instanceof stripeService.PaymentConfigError
-        ? error.message
+        ? 'Online payment is not available right now, so your booking was not made. You have not been charged. Please call us on +971 4 555 0100.'
         : 'We could not start the deposit payment, so your booking is not confirmed. You have not been charged. Please try again.';
       return render(req, res, 4, booking, [message]);
     }

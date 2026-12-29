@@ -1,6 +1,6 @@
 const { test, before, beforeEach, after } = require('node:test');
 const assert = require('node:assert/strict');
-const express = require('express');
+const { startServer } = require('./startServer');
 
 // Replace the database before loading any app code, so Neon is never contacted.
 const db = require('./fakeDb').installFakeDb();
@@ -43,15 +43,7 @@ const allSection = html => html.slice(html.indexOf('id="all"'));
 const todaySection = html => html.slice(html.indexOf('id="today"'), html.indexOf('id="all"'));
 
 before(async () => {
-  // Run the real server.js, keeping the server it starts so it can be closed.
-  const { listen } = express.application;
-  express.application.listen = function (...args) {
-    server = listen.apply(this, args);
-    return server;
-  };
-  require('../server');
-  express.application.listen = listen;
-  if (!server.listening) await new Promise(resolve => server.once('listening', resolve));
+  server = await startServer();
   base = `http://127.0.0.1:${server.address().port}`;
 
   const admin = await signIn('/login', { email: 'admin@lakeside.local', password: 'test-admin-password' });
@@ -134,7 +126,7 @@ test('all appointments are newest first and can be filtered', async () => {
   const names = async query => {
     const html = allSection(await (await request(`/admin?${new URLSearchParams(query)}`, { cookie: adminCookie })).text());
     assert.ok(!html.includes('<b>Ali'));
-    return [...html.matchAll(/<td>(Amina|Omar)/g)].map(match => match[1]);
+    return [...html.matchAll(/<td data-label="Patient">(Amina|Omar)/g)].map(match => match[1]);
   };
   assert.deepEqual(await names({}), ['Omar', 'Amina']);
   assert.deepEqual(await names({ date: '2030-01-07' }), ['Amina']);

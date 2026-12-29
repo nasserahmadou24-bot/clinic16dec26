@@ -105,7 +105,6 @@ function createFakeDb() {
     query,
     pool: { query },
     ready: async () => {},
-    DatabaseConfigError: class extends Error {},
     tables,
     sessions,
     calls

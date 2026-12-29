@@ -34,7 +34,10 @@
       <div class="confirmation-icon <%= result === 'paid' ? '' : 'confirmation-icon-warning' %>">
         <i class="bi <%= result === 'paid' ? 'bi-check-lg' : 'bi-exclamation-lg' %>" aria-hidden="true"></i>
       </div>
-      <% if (result === 'paid') { %><h2>Thank you, <%= appointment.patientName %></h2><% } %>
+      <% if (result === 'paid') { %>
+        <h2>Thank you, <%= appointment.patientName %></h2>
+        <p class="booking-success" role="status">Success! Your appointment with <%= appointment.doctor %> is confirmed.</p>
+      <% } %>
       <p class="confirmation-copy"><%= message.copy %></p>
       <% if (appointment) { %>
         <% const [date, time] = appointment.appointmentDateTime.split('T'); %>
@@ -47,7 +50,9 @@
           <div><span>Status</span><strong><%= appointment.status %></strong></div>
         </div>
       <% } %>
-      <% if (result === 'unpaid') { %>
+      <% if (result === 'paid' && currentUser) { %>
+        <a class="btn btn-primary" href="/my-appointments">View my appointments</a>
+      <% } else if (result === 'unpaid') { %>
         <a class="btn btn-primary" href="/booking">Book again</a>
       <% } else { %>
         <a class="btn btn-primary" href="/">Return to home</a>

@@ -26,12 +26,12 @@
             <tbody>
               <% rows.forEach(appointment => { %>
                 <tr>
-                  <td><%= appointment.patientName %></td>
-                  <td><%= appointment.patientPhone %></td>
-                  <td><%= appointment.appointmentDateTime.slice(11, 16) %></td>
-                  <td><%= appointment.specialty %></td>
-                  <td><span class="appointment-status status-<%= appointment.status.toLowerCase() %>"><%= appointment.status %></span></td>
-                  <td><%- include('partials/adminStatusButtons', { appointment, section: 'today' }) %></td>
+                  <td data-label="Patient"><%= appointment.patientName %></td>
+                  <td data-label="Phone"><%= appointment.patientPhone %></td>
+                  <td data-label="Time"><%= appointment.appointmentDateTime.slice(11, 16) %></td>
+                  <td data-label="Specialty"><%= appointment.specialty %></td>
+                  <td data-label="Status"><span class="appointment-status status-<%= appointment.status.toLowerCase() %>"><%= appointment.status %></span></td>
+                  <td class="admin-actions-cell"><%- include('partials/adminStatusButtons', { appointment, section: 'today' }) %></td>
                 </tr>
               <% }) %>
             </tbody>
@@ -80,14 +80,14 @@
             <tbody>
               <% appointments.forEach(appointment => { %>
                 <tr>
-                  <td><%= appointment.appointmentDateTime.slice(0, 10) %></td>
-                  <td><%= appointment.appointmentDateTime.slice(11, 16) %></td>
-                  <td><%= appointment.patientName %></td>
-                  <td><%= appointment.patientPhone %></td>
-                  <td><%= appointment.doctor %></td>
-                  <td><%= appointment.specialty %></td>
-                  <td><span class="appointment-status status-<%= appointment.status.toLowerCase() %>"><%= appointment.status %></span></td>
-                  <td><%- include('partials/adminStatusButtons', { appointment, section: 'all' }) %></td>
+                  <td data-label="Date"><%= appointment.appointmentDateTime.slice(0, 10) %></td>
+                  <td data-label="Time"><%= appointment.appointmentDateTime.slice(11, 16) %></td>
+                  <td data-label="Patient"><%= appointment.patientName %></td>
+                  <td data-label="Phone"><%= appointment.patientPhone %></td>
+                  <td data-label="Doctor"><%= appointment.doctor %></td>
+                  <td data-label="Specialty"><%= appointment.specialty %></td>
+                  <td data-label="Status"><span class="appointment-status status-<%= appointment.status.toLowerCase() %>"><%= appointment.status %></span></td>
+                  <td class="admin-actions-cell"><%- include('partials/adminStatusButtons', { appointment, section: 'all' }) %></td>
                 </tr>
               <% }) %>
             </tbody>

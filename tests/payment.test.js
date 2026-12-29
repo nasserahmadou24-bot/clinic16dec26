@@ -69,6 +69,7 @@ test('a paid session becomes "Booked"', async () => {
 
   assert.equal(page.status, 200);
   assert.match(page.html, /Booking confirmed/);
+  assert.match(page.html, /Success! Your appointment with Dr. Raj Khan is confirmed/);
   assert.deepEqual(retrieve.mock.calls.map(call => call.arguments[0]), [SESSION_ID]);
   assert.equal(allAppointments()[0].status, 'Booked');
 });

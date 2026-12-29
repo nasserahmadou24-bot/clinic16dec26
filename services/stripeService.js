@@ -3,14 +3,14 @@ const Stripe = require('stripe');
 const DEPOSIT_CURRENCY = 'aed';
 const DEPOSIT_AMOUNT = 10000; // AED 100.00 in fils, the smallest unit
 
-// An error whose message is safe to show to the patient.
+// The payment settings are wrong. The message is for the server log, not for patients.
 class PaymentConfigError extends Error {}
 
 function getStripe() {
   const key = String(process.env.STRIPE_SECRET_KEY || '').trim();
   if (!key.startsWith('sk_test_')) {
     throw new PaymentConfigError(
-      'Online payment is unavailable: STRIPE_SECRET_KEY must be a Stripe test key starting with sk_test_. You have not been charged.'
+      'STRIPE_SECRET_KEY must be a Stripe test key starting with sk_test_.'
     );
   }
   return new Stripe(key);
@@ -20,7 +20,7 @@ function getBaseUrl() {
   const baseUrl = String(process.env.BASE_URL || '').trim().replace(/\/+$/, '');
   if (!/^https?:\/\//.test(baseUrl)) {
     throw new PaymentConfigError(
-      'Online payment is unavailable: BASE_URL must be set to the full address of this site. You have not been charged.'
+      'BASE_URL must be set to the full address of this site.'
     );
   }
   return baseUrl;
